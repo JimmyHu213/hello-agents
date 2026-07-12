@@ -1,0 +1,867 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<title>Ch.7 · HelloAgents Class Map</title>
+<style>
+  :root {
+    --bg: #F5F7F6;
+    --panel: #FFFFFF;
+    --panel-dim: #EDF1EF;
+    --ink: #1A2622;
+    --muted: #5C6B66;
+    --line: #D8E0DC;
+    --fw: #14705C;        /* framework classes */
+    --fw-soft: #E2F0EC;
+    --user: #A6572B;      /* code the reader writes */
+    --user-soft: #F6EAE1;
+    --ext: #667180;       /* external services */
+    --ext-soft: #EAEDF1;
+    --edge-inherit: #2A3B35;
+    --edge-compose: #14705C;
+    --edge-uses: #97A29B;
+    --focus-ring: #14705C;
+    --serif: 'Charter', 'Bitstream Charter', 'Sitka Text', Cambria, Georgia, serif;
+    --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101815;
+      --panel: #17211D;
+      --panel-dim: #1D2924;
+      --ink: #E6EDE9;
+      --muted: #93A19A;
+      --line: #2A3630;
+      --fw: #3FBFA0;
+      --fw-soft: #16302A;
+      --user: #D98A55;
+      --user-soft: #33241A;
+      --ext: #8B98A6;
+      --ext-soft: #222A31;
+      --edge-inherit: #C6D4CD;
+      --edge-compose: #3FBFA0;
+      --edge-uses: #5C6B66;
+      --focus-ring: #3FBFA0;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #101815;
+    --panel: #17211D;
+    --panel-dim: #1D2924;
+    --ink: #E6EDE9;
+    --muted: #93A19A;
+    --line: #2A3630;
+    --fw: #3FBFA0;
+    --fw-soft: #16302A;
+    --user: #D98A55;
+    --user-soft: #33241A;
+    --ext: #8B98A6;
+    --ext-soft: #222A31;
+    --edge-inherit: #C6D4CD;
+    --edge-compose: #3FBFA0;
+    --edge-uses: #5C6B66;
+    --focus-ring: #3FBFA0;
+  }
+  :root[data-theme="light"] {
+    --bg: #F5F7F6;
+    --panel: #FFFFFF;
+    --panel-dim: #EDF1EF;
+    --ink: #1A2622;
+    --muted: #5C6B66;
+    --line: #D8E0DC;
+    --fw: #14705C;
+    --fw-soft: #E2F0EC;
+    --user: #A6572B;
+    --user-soft: #F6EAE1;
+    --ext: #667180;
+    --ext-soft: #EAEDF1;
+    --edge-inherit: #2A3B35;
+    --edge-compose: #14705C;
+    --edge-uses: #97A29B;
+    --focus-ring: #14705C;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .shell { max-width: 1180px; margin: 0 auto; padding: 0 24px 96px; }
+
+  /* ---------- masthead ---------- */
+  .masthead { padding: 56px 0 8px; max-width: 70ch; }
+  .eyebrow {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--fw);
+    margin: 0 0 14px;
+  }
+  h1 {
+    font-family: var(--sans);
+    font-size: clamp(30px, 4.4vw, 44px);
+    font-weight: 750;
+    letter-spacing: -0.022em;
+    line-height: 1.08;
+    margin: 0 0 18px;
+    text-wrap: balance;
+  }
+  .lede { font-size: 19px; color: var(--muted); margin: 0; max-width: 62ch; }
+  .lede code, p code, li code, td code {
+    font-family: var(--mono);
+    font-size: 0.86em;
+    background: var(--panel-dim);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 0.05em 0.3em;
+  }
+
+  /* ---------- legend ---------- */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 26px;
+    align-items: center;
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--muted);
+    margin: 34px 0 14px;
+    padding: 14px 16px;
+    border-block: 1px solid var(--line);
+  }
+  .legend .grp { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .legend .grp + .grp { padding-left: 26px; border-left: 1px solid var(--line); }
+  .chip { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+  .swatch.fw   { background: var(--fw-soft);  border: 1.5px solid var(--fw); }
+  .swatch.user { background: var(--user-soft); border: 1.5px solid var(--user); }
+  .swatch.ext  { background: var(--ext-soft);  border: 1.5px dashed var(--ext); }
+  .legend svg { display: block; }
+  .hint { margin-left: auto; font-style: italic; font-family: var(--serif); font-size: 13.5px; }
+
+  /* ---------- diagram ---------- */
+  .diagram-wrap { overflow-x: auto; margin: 0 -24px; padding: 0 24px 6px; }
+  #diagram {
+    position: relative;
+    min-width: 1080px;
+    display: flex;
+    flex-direction: column;
+    gap: 54px;
+    padding: 26px 0 18px;
+  }
+  #wires {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .band { display: grid; grid-template-columns: 118px 1fr; gap: 16px; align-items: stretch; }
+  .band-label {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-right: 2px solid var(--line);
+    padding: 6px 12px 6px 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    text-align: right;
+  }
+  .band-label .sec { color: var(--fw); font-weight: 700; }
+  .row { display: flex; gap: 20px; align-items: stretch; justify-content: flex-start; flex-wrap: nowrap; }
+
+  .node {
+    position: relative;
+    z-index: 2;
+    width: 188px;
+    flex: 0 0 auto;
+    background: var(--panel);
+    border: 1.5px solid var(--fw);
+    border-radius: 5px;
+    padding: 10px 12px 11px;
+    cursor: default;
+    transition: opacity 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+  }
+  .node.user { border-color: var(--user); }
+  .node.ext  { border-style: dashed; border-color: var(--ext); background: var(--panel-dim); }
+  .node .kind {
+    display: block;
+    font-family: var(--sans);
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--fw);
+    margin-bottom: 5px;
+  }
+  .node.user .kind { color: var(--user); }
+  .node.ext .kind  { color: var(--ext); }
+  .node h3 {
+    font-family: var(--mono);
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 0 0 4px;
+  }
+  .node .role {
+    font-family: var(--sans);
+    font-size: 12px;
+    line-height: 1.42;
+    color: var(--muted);
+    margin: 0 0 7px;
+  }
+  .node ul {
+    list-style: none;
+    margin: 0;
+    padding: 7px 0 0;
+    border-top: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.75;
+    color: var(--ink);
+  }
+  .node ul li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .node ul .abst { color: var(--fw); }
+  .node.user ul .abst { color: var(--user); }
+
+  /* hover / focus highlighting */
+  #diagram.focusing .node { opacity: 0.24; }
+  #diagram.focusing .node.active,
+  #diagram.focusing .node.adj { opacity: 1; }
+  #diagram.focusing .node.active {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-ring) 30%, transparent);
+    transform: translateY(-1px);
+  }
+  #wires path { transition: opacity 160ms ease; }
+  #diagram.focusing #wires path { opacity: 0.08; }
+  #diagram.focusing #wires path.on { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .node, #wires path { transition: none; }
+    #diagram.focusing .node.active { transform: none; }
+  }
+
+  /* ---------- prose sections ---------- */
+  section.prose { max-width: 70ch; margin-top: 72px; }
+  h2 {
+    font-family: var(--sans);
+    font-size: 24px;
+    font-weight: 720;
+    letter-spacing: -0.015em;
+    margin: 0 0 6px;
+    text-wrap: balance;
+  }
+  .h2-eyebrow {
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 650;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--fw);
+    margin: 0 0 8px;
+  }
+  section.prose > p { color: var(--ink); margin: 10px 0 0; }
+
+  ol.flow { margin: 22px 0 0; padding: 0; list-style: none; counter-reset: step; }
+  ol.flow li {
+    counter-increment: step;
+    position: relative;
+    padding: 0 0 20px 52px;
+  }
+  ol.flow li::before {
+    content: counter(step, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 2px;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--fw);
+  }
+  ol.flow li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 13px;
+    top: 26px;
+    bottom: 4px;
+    width: 1px;
+    background: var(--line);
+  }
+  ol.flow .who {
+    display: block;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  ol.flow p { margin: 0; font-size: 16px; }
+
+  /* ---------- reference tables ---------- */
+  .ref { margin-top: 72px; }
+  .ref .tables { display: grid; grid-template-columns: 1fr; gap: 34px; margin-top: 24px; }
+  .tbl-wrap { overflow-x: auto; }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 640px;
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  caption {
+    text-align: left;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink);
+    padding-bottom: 10px;
+  }
+  caption .sec { color: var(--fw); font-weight: 650; margin-left: 8px; }
+  th {
+    font-size: 11.5px;
+    font-weight: 650;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: left;
+    padding: 6px 18px 6px 0;
+    border-bottom: 1.5px solid var(--ink);
+  }
+  td { padding: 9px 18px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.cls { font-family: var(--mono); font-size: 13px; font-weight: 600; white-space: nowrap; }
+  td.cls .tag {
+    display: inline-block;
+    font-family: var(--sans);
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    border-radius: 3px;
+    padding: 1px 6px;
+    margin-left: 8px;
+    vertical-align: 1px;
+  }
+  .tag.fw   { color: var(--fw);   background: var(--fw-soft); }
+  .tag.user { color: var(--user); background: var(--user-soft); }
+  .tag.ext  { color: var(--ext);  background: var(--ext-soft); }
+  td.rel { font-family: var(--mono); font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+
+  footer {
+    margin-top: 84px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+  }
+  a { color: var(--fw); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:focus-visible, .node:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 760px) {
+    .masthead { padding-top: 40px; }
+    .legend .hint { display: none; }
+  }
+</style>
+
+<div class="shell">
+  <header class="masthead">
+    <p class="eyebrow">hello-agents · Chapter 7 · Building Your Agent Framework</p>
+    <h1>The HelloAgents framework, mapped class by class</h1>
+    <p class="lede">Chapter&nbsp;7 turns the one-off agents of Chapter&nbsp;4 into a small, extensible framework. Everything hangs off three abstractions — <code>HelloAgentsLLM</code> talks to models, <code>Agent</code> defines what an agent is, and <code>ToolRegistry</code> hands agents their tools. Hover or tap any class below to trace its relationships.</p>
+  </header>
+
+  <div class="legend" role="note" aria-label="Diagram legend">
+    <div class="grp">
+      <span class="chip"><span class="swatch fw"></span> framework class</span>
+      <span class="chip"><span class="swatch user"></span> code you write</span>
+      <span class="chip"><span class="swatch ext"></span> external service</span>
+    </div>
+    <div class="grp">
+      <span class="chip">
+        <svg width="46" height="10" aria-hidden="true"><line x1="0" y1="5" x2="36" y2="5" stroke="var(--edge-inherit)" stroke-width="1.6"/><path d="M36 1 L45 5 L36 9 Z" fill="var(--panel)" stroke="var(--edge-inherit)" stroke-width="1.4"/></svg>
+        inherits
+      </span>
+      <span class="chip">
+        <svg width="46" height="10" aria-hidden="true"><line x1="0" y1="5" x2="35" y2="5" stroke="var(--edge-compose)" stroke-width="1.6"/><path d="M35 5 L40 1.5 L45 5 L40 8.5 Z" fill="var(--edge-compose)"/></svg>
+        holds as field
+      </span>
+      <span class="chip">
+        <svg width="46" height="10" aria-hidden="true"><line x1="0" y1="5" x2="38" y2="5" stroke="var(--edge-uses)" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M37 1 L45 5 L37 9" fill="none" stroke="var(--edge-uses)" stroke-width="1.6"/></svg>
+        calls / uses
+      </span>
+    </div>
+    <span class="hint">hover a class to isolate its wiring</span>
+  </div>
+
+  <div class="diagram-wrap">
+    <div id="diagram">
+      <svg id="wires" aria-hidden="true">
+        <defs>
+          <marker id="mk-inherit" viewBox="0 0 12 12" refX="10.5" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse">
+            <path d="M1.5 1.5 L10.5 6 L1.5 10.5 Z" fill="var(--panel)" stroke="var(--edge-inherit)" stroke-width="1.4"/>
+          </marker>
+          <marker id="mk-compose" viewBox="0 0 14 10" refX="12.5" refY="5" markerWidth="13" markerHeight="9" orient="auto-start-reverse">
+            <path d="M1 5 L7 1 L13 5 L7 9 Z" fill="var(--edge-compose)"/>
+          </marker>
+          <marker id="mk-uses" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+            <path d="M1.5 1.5 L8.5 5 L1.5 8.5" fill="none" stroke="var(--edge-uses)" stroke-width="1.6"/>
+          </marker>
+        </defs>
+        <g id="wire-paths"></g>
+      </svg>
+
+      <!-- band 1 · your code -->
+      <div class="band">
+        <div class="band-label"><span>Your code</span><span class="sec">§7.2 · 7.4 · 7.5</span></div>
+        <div class="row">
+          <article class="node user" id="myllm" tabindex="0">
+            <span class="kind">extends HelloAgentsLLM</span>
+            <h3>MyLLM</h3>
+            <p class="role">Adds a ModelScope provider by overriding <code>__init__</code>, defers the rest to the parent.</p>
+            <ul><li>__init__(provider=…)</li><li>super().__init__()</li></ul>
+          </article>
+          <article class="node user" id="msimple" tabindex="0">
+            <span class="kind">extends SimpleAgent</span>
+            <h3>MySimpleAgent</h3>
+            <p class="role">Chat agent with optional <code>[TOOL_CALL:…]</code> parsing and a bounded tool loop.</p>
+            <ul><li>run(max_tool_iterations)</li><li>_run_with_tools()</li><li>_parse_tool_calls()</li></ul>
+          </article>
+          <article class="node user" id="mreact" tabindex="0">
+            <span class="kind">extends ReActAgent</span>
+            <h3>MyReActAgent</h3>
+            <p class="role">Thought → Action → Observation loop with a configurable prompt template.</p>
+            <ul><li>max_steps · prompt_template</li><li>run() · _parse_output()</li></ul>
+          </article>
+          <article class="node user" id="mysearch" tabindex="0">
+            <span class="kind">plain class · registered fn</span>
+            <h3>MyAdvancedSearchTool</h3>
+            <p class="role">Multi-source search joined to the framework through <code>register_function()</code>.</p>
+            <ul><li>search_sources[]</li><li>_setup_search_sources()</li></ul>
+          </article>
+        </div>
+      </div>
+
+      <!-- band 2 · paradigms -->
+      <div class="band">
+        <div class="band-label"><span>Agent paradigms</span><span class="sec">§7.4</span></div>
+        <div class="row">
+          <article class="node" id="simple" tabindex="0">
+            <span class="kind">Agent subclass</span>
+            <h3>SimpleAgent</h3>
+            <p class="role">Plain conversation over history; tools are optional.</p>
+            <ul><li>run(input_text)</li></ul>
+          </article>
+          <article class="node" id="react" tabindex="0">
+            <span class="kind">Agent subclass</span>
+            <h3>ReActAgent</h3>
+            <p class="role">Reason + act in steps until <code>Finish</code> or <code>max_steps</code>.</p>
+            <ul><li>run() step loop</li></ul>
+          </article>
+          <article class="node" id="reflect" tabindex="0">
+            <span class="kind">Agent subclass</span>
+            <h3>ReflectionAgent</h3>
+            <p class="role">Draft, critique, refine — generalized prompts, customizable.</p>
+            <ul><li>initial → reflect → refine</li></ul>
+          </article>
+          <article class="node" id="plan" tabindex="0">
+            <span class="kind">Agent subclass</span>
+            <h3>PlanAndSolveAgent</h3>
+            <p class="role">Planner decomposes; executor solves step by step.</p>
+            <ul><li>planner + executor prompts</li></ul>
+          </article>
+          <article class="node" id="fc" tabindex="0">
+            <span class="kind">Agent subclass · v0.2.8+</span>
+            <h3>FunctionCallAgent</h3>
+            <p class="role">Native OpenAI function calling instead of prompt-parsed tools.</p>
+            <ul><li>_build_tool_schemas()</li><li>_invoke_with_tools()</li></ul>
+          </article>
+        </div>
+      </div>
+
+      <!-- band 3 · core kernel -->
+      <div class="band">
+        <div class="band-label"><span>Core kernel</span><span class="sec">§7.2 · 7.3</span></div>
+        <div class="row">
+          <article class="node" id="hll" tabindex="0">
+            <span class="kind">LLM hub</span>
+            <h3>HelloAgentsLLM</h3>
+            <p class="role">One client for every provider; auto-detects which from the environment.</p>
+            <ul><li>provider · model · _client</li><li>think() · invoke()</li></ul>
+          </article>
+          <article class="node" id="agent" tabindex="0">
+            <span class="kind">abstract base class</span>
+            <h3>Agent</h3>
+            <p class="role">What every agent shares: an LLM, a config, a history — and one entry point.</p>
+            <ul><li class="abst">run()  ← abstract</li><li>add_message() · get_history()</li></ul>
+          </article>
+          <article class="node" id="msg" tabindex="0">
+            <span class="kind">pydantic model</span>
+            <h3>Message</h3>
+            <p class="role">One turn of conversation; converts to OpenAI format on demand.</p>
+            <ul><li>content · role · timestamp</li><li>to_dict()</li></ul>
+          </article>
+          <article class="node" id="cfg" tabindex="0">
+            <span class="kind">pydantic model</span>
+            <h3>Config</h3>
+            <p class="role">Centralized defaults, overridable from environment variables.</p>
+            <ul><li>temperature · max_tokens …</li><li>from_env()</li></ul>
+          </article>
+        </div>
+      </div>
+
+      <!-- band 4 · tool system -->
+      <div class="band">
+        <div class="band-label"><span>Tool system</span><span class="sec">§7.5</span></div>
+        <div class="row">
+          <article class="node" id="tool" tabindex="0">
+            <span class="kind">abstract base class</span>
+            <h3>Tool</h3>
+            <p class="role">Every tool runs the same way and can describe itself.</p>
+            <ul><li class="abst">run(parameters)  ← abstract</li><li class="abst">get_parameters()  ← abstract</li></ul>
+          </article>
+          <article class="node" id="tparam" tabindex="0">
+            <span class="kind">pydantic model</span>
+            <h3>ToolParameter</h3>
+            <p class="role">Self-description of one argument: type, requirement, default.</p>
+            <ul><li>name · type · required</li></ul>
+          </article>
+          <article class="node" id="search" tabindex="0">
+            <span class="kind">Tool subclass</span>
+            <h3>SearchTool</h3>
+            <p class="role">Hybrid search: prefer Tavily, degrade to SerpApi on failure.</p>
+            <ul><li>_search_hybrid()</li><li>available_backends[]</li></ul>
+          </article>
+          <article class="node" id="treg" tabindex="0">
+            <span class="kind">registry · hub</span>
+            <h3>ToolRegistry</h3>
+            <p class="role">Registers <code>Tool</code> objects or bare functions; describes and executes them for agents.</p>
+            <ul><li>register_tool() / _function()</li><li>get_tools_description()</li><li>execute_tool()</li></ul>
+          </article>
+        </div>
+      </div>
+
+      <!-- band 5 · orchestration & external -->
+      <div class="band">
+        <div class="band-label"><span>Orchestration &amp; outside world</span><span class="sec">§7.5.4</span></div>
+        <div class="row">
+          <article class="node ext" id="providers" tabindex="0">
+            <span class="kind">external · OpenAI-compatible</span>
+            <h3>LLM providers</h3>
+            <p class="role">OpenAI · ModelScope · Zhipu · vLLM · Ollama — all behind one API shape.</p>
+          </article>
+          <article class="node" id="chainmgr" tabindex="0">
+            <span class="kind">manager</span>
+            <h3>ToolChainManager</h3>
+            <p class="role">Names, stores, and runs chains against the registry.</p>
+            <ul><li>register_chain()</li><li>execute_chain()</li></ul>
+          </article>
+          <article class="node" id="chain" tabindex="0">
+            <span class="kind">sequential pipeline</span>
+            <h3>ToolChain</h3>
+            <p class="role">Steps templated on earlier outputs — search, then calculate, then summarize.</p>
+            <ul><li>add_step(template, key)</li><li>execute(registry, input)</li></ul>
+          </article>
+          <article class="node" id="asyncex" tabindex="0">
+            <span class="kind">concurrency wrapper</span>
+            <h3>AsyncToolExecutor</h3>
+            <p class="role">Runs registry tools in parallel on a thread pool.</p>
+            <ul><li>execute_tools_parallel()</li></ul>
+          </article>
+          <article class="node ext" id="sapis" tabindex="0">
+            <span class="kind">external · search APIs</span>
+            <h3>Search backends</h3>
+            <p class="role">Tavily (AI search) and SerpApi (Google) behind API keys.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="prose">
+    <p class="h2-eyebrow">One request, end to end</p>
+    <h2>How a ReAct question travels the framework</h2>
+    <p>The diagram is static structure; this is the same structure in motion. A single call to <code>MyReActAgent.run("…")</code> touches every layer:</p>
+    <ol class="flow">
+      <li>
+        <span class="who">MyReActAgent</span>
+        <p><code>run(input_text)</code> starts the step loop and asks the registry for <code>get_tools_description()</code>, so the prompt can list what the agent is allowed to do.</p>
+      </li>
+      <li>
+        <span class="who">Prompt template</span>
+        <p>The ReAct template is filled with the tools, the question, and the running history of <code>Action:</code> / <code>Observation:</code> lines.</p>
+      </li>
+      <li>
+        <span class="who">HelloAgentsLLM</span>
+        <p><code>invoke(messages)</code> sends the prompt to whichever provider was auto-detected — the agent never knows if it's OpenAI, ModelScope, or a local Ollama.</p>
+      </li>
+      <li>
+        <span class="who">Parser</span>
+        <p>The response is split into a <code>Thought</code> and an <code>Action</code>. If the action is <code>Finish[…]</code>, the loop ends here.</p>
+      </li>
+      <li>
+        <span class="who">ToolRegistry</span>
+        <p>Otherwise <code>execute_tool(name, input)</code> dispatches to the matching <code>Tool.run()</code> — say, <code>SearchTool</code> hitting Tavily and falling back to SerpApi.</p>
+      </li>
+      <li>
+        <span class="who">Agent base class</span>
+        <p>The observation is appended to history and the loop repeats, up to <code>max_steps</code>. The final answer is recorded as <code>Message</code> objects via <code>add_message()</code>.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="prose ref">
+    <p class="h2-eyebrow">Reference</p>
+    <h2>Every class, its job, and its wiring</h2>
+    <div class="tables">
+      <div class="tbl-wrap">
+        <table>
+          <caption>Core kernel <span class="sec">§7.2 – 7.3</span></caption>
+          <thead><tr><th>Class</th><th>Responsibility</th><th>Key relationships</th></tr></thead>
+          <tbody>
+            <tr><td class="cls">HelloAgentsLLM<span class="tag fw">framework</span></td><td>Unified LLM client: provider auto-detection, <code>think()</code> streaming, <code>invoke()</code> blocking calls.</td><td class="rel">⇢ providers (OpenAI-compatible)</td></tr>
+            <tr><td class="cls">Agent<span class="tag fw">ABC</span></td><td>Abstract contract for all agents; owns history management and forces subclasses to implement <code>run()</code>.</td><td class="rel">◆ llm · ◆ config · ◆ _history</td></tr>
+            <tr><td class="cls">Message<span class="tag fw">BaseModel</span></td><td>Typed conversation turn (<code>user | assistant | system | tool</code>); "rich internally, compatible externally" via <code>to_dict()</code>.</td><td class="rel">held by Agent._history</td></tr>
+            <tr><td class="cls">Config<span class="tag fw">BaseModel</span></td><td>Zero-config defaults for model, temperature, logging; <code>from_env()</code> for deployment overrides.</td><td class="rel">held by Agent.config</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <caption>Agent paradigms <span class="sec">§7.4</span></caption>
+          <thead><tr><th>Class</th><th>Responsibility</th><th>Key relationships</th></tr></thead>
+          <tbody>
+            <tr><td class="cls">SimpleAgent<span class="tag fw">framework</span></td><td>Baseline conversational agent over system prompt + history.</td><td class="rel">─▷ Agent</td></tr>
+            <tr><td class="cls">ReActAgent<span class="tag fw">framework</span></td><td>Interleaves reasoning and tool actions until <code>Finish</code>.</td><td class="rel">─▷ Agent · ⇢ ToolRegistry</td></tr>
+            <tr><td class="cls">ReflectionAgent<span class="tag fw">framework</span></td><td>Initial answer → self-critique → refinement, with swappable <code>custom_prompts</code>.</td><td class="rel">─▷ Agent</td></tr>
+            <tr><td class="cls">PlanAndSolveAgent<span class="tag fw">framework</span></td><td>Separate planner and executor prompt templates for multi-step problems.</td><td class="rel">─▷ Agent</td></tr>
+            <tr><td class="cls">FunctionCallAgent<span class="tag fw">framework</span></td><td>Wraps OpenAI native function calling; builds JSON schemas from tool descriptions.</td><td class="rel">─▷ Agent · ⇢ ToolRegistry · llm._client</td></tr>
+            <tr><td class="cls">MySimpleAgent<span class="tag user">yours</span></td><td>Chapter's worked example: <code>[TOOL_CALL:…]</code> parsing with an iteration cap.</td><td class="rel">─▷ SimpleAgent · ⇢ ToolRegistry</td></tr>
+            <tr><td class="cls">MyReActAgent<span class="tag user">yours</span></td><td>ReAct rebuilt on the framework with a customizable prompt template.</td><td class="rel">─▷ ReActAgent · ⇢ ToolRegistry</td></tr>
+            <tr><td class="cls">MyLLM<span class="tag user">yours</span></td><td>Shows the extension pattern: intercept one provider, delegate the rest with <code>super()</code>.</td><td class="rel">─▷ HelloAgentsLLM</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <caption>Tool system <span class="sec">§7.5</span></caption>
+          <thead><tr><th>Class</th><th>Responsibility</th><th>Key relationships</th></tr></thead>
+          <tbody>
+            <tr><td class="cls">Tool<span class="tag fw">ABC</span></td><td>Uniform execution (<code>run(dict) → str</code>) plus introspection (<code>get_parameters()</code>).</td><td class="rel">⇢ ToolParameter</td></tr>
+            <tr><td class="cls">ToolParameter<span class="tag fw">BaseModel</span></td><td>Machine-readable argument spec for validation and docs.</td><td class="rel">returned by Tool</td></tr>
+            <tr><td class="cls">ToolRegistry<span class="tag fw">framework</span></td><td>The hub: registers Tool objects and bare functions, renders descriptions into prompts, dispatches execution.</td><td class="rel">◆ Tool · used by every tool-calling agent</td></tr>
+            <tr><td class="cls">SearchTool<span class="tag fw">framework</span></td><td>Hybrid multi-backend search with graceful degradation.</td><td class="rel">─▷ Tool · ⇢ Tavily / SerpApi</td></tr>
+            <tr><td class="cls">MyAdvancedSearchTool<span class="tag user">yours</span></td><td>Same idea as a plain class, joined via <code>register_function()</code>.</td><td class="rel">⇢ ToolRegistry</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <caption>Orchestration <span class="sec">§7.5.4</span></caption>
+          <thead><tr><th>Class</th><th>Responsibility</th><th>Key relationships</th></tr></thead>
+          <tbody>
+            <tr><td class="cls">ToolChain<span class="tag fw">framework</span></td><td>Ordered steps whose input templates reference earlier outputs (<code>{search_result}</code> …).</td><td class="rel">⇢ ToolRegistry</td></tr>
+            <tr><td class="cls">ToolChainManager<span class="tag fw">framework</span></td><td>Registers chains by name and runs them against one registry.</td><td class="rel">◆ ToolChain · ◆ registry</td></tr>
+            <tr><td class="cls">AsyncToolExecutor<span class="tag fw">framework</span></td><td>Thread-pool wrapper so independent tool calls run concurrently via <code>asyncio.gather</code>.</td><td class="rel">⇢ ToolRegistry</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Source: <a href="https://github.com/datawhalechina/hello-agents/blob/main/docs/chapter7/Chapter7-Building-Your-Agent-Framework.md">Chapter 7 · Building Your Agent Framework</a></span>
+    <span>Test cases: <a href="https://github.com/jjyaoao/HelloAgents/blob/main/examples/chapter07_basic_setup.py">chapter07_basic_setup.py</a></span>
+    <span>Diagram generated 2026-07-12</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var EDGES = [
+    // [from, to, type] — inherit: child→parent · compose: owner→part · uses: caller→callee
+    ['myllm', 'hll', 'inherit'],
+    ['msimple', 'simple', 'inherit'],
+    ['mreact', 'react', 'inherit'],
+    ['simple', 'agent', 'inherit'],
+    ['react', 'agent', 'inherit'],
+    ['reflect', 'agent', 'inherit'],
+    ['plan', 'agent', 'inherit'],
+    ['fc', 'agent', 'inherit'],
+    ['search', 'tool', 'inherit'],
+    ['agent', 'hll', 'compose'],
+    ['agent', 'msg', 'compose'],
+    ['agent', 'cfg', 'compose'],
+    ['treg', 'tool', 'compose'],
+    ['chainmgr', 'chain', 'compose'],
+    ['hll', 'providers', 'uses'],
+    ['msimple', 'treg', 'uses'],
+    ['mreact', 'treg', 'uses'],
+    ['fc', 'treg', 'uses'],
+    ['tool', 'tparam', 'uses'],
+    ['search', 'sapis', 'uses'],
+    ['mysearch', 'treg', 'uses'],
+    ['chain', 'treg', 'uses'],
+    ['asyncex', 'treg', 'uses']
+  ];
+  var STYLE = {
+    inherit: { stroke: 'var(--edge-inherit)', dash: null, marker: 'mk-inherit', width: 1.6, opacity: 0.9 },
+    compose: { stroke: 'var(--edge-compose)', dash: null, marker: 'mk-compose', width: 1.6, opacity: 0.9 },
+    uses:    { stroke: 'var(--edge-uses)',    dash: '5 4', marker: 'mk-uses',   width: 1.5, opacity: 0.75 }
+  };
+
+  var diagram = document.getElementById('diagram');
+  var svg = document.getElementById('wires');
+  var g = document.getElementById('wire-paths');
+  var NS = 'http://www.w3.org/2000/svg';
+  var adjacency = {};
+  var edgePaths = [];
+
+  function rectOf(el) {
+    var d = diagram.getBoundingClientRect();
+    var r = el.getBoundingClientRect();
+    return { l: r.left - d.left, t: r.top - d.top, w: r.width, h: r.height,
+             cx: r.left - d.left + r.width / 2, cy: r.top - d.top + r.height / 2 };
+  }
+
+  // spread multiple edges hitting the same side of the same node
+  function anchorOffsets() {
+    var counts = {};
+    EDGES.forEach(function (e, i) {
+      var a = document.getElementById(e[0]), b = document.getElementById(e[1]);
+      if (!a || !b) return;
+      var ra = rectOf(a), rb = rectOf(b);
+      var vertical = Math.abs(rb.cy - ra.cy) > 50;
+      var keyA = e[0] + (vertical ? (rb.cy > ra.cy ? ':b' : ':t') : (rb.cx > ra.cx ? ':r' : ':l'));
+      var keyB = e[1] + (vertical ? (rb.cy > ra.cy ? ':t' : ':b') : (rb.cx > ra.cx ? ':l' : ':r'));
+      counts[keyA] = counts[keyA] || []; counts[keyA].push(i);
+      counts[keyB] = counts[keyB] || []; counts[keyB].push(i);
+    });
+    return counts;
+  }
+
+  function offsetFor(counts, key, i, span) {
+    var list = counts[key] || [];
+    var idx = list.indexOf(i);
+    var n = list.length;
+    if (n <= 1 || idx < 0) return 0;
+    var spread = Math.min(span, n * 22);
+    return (idx - (n - 1) / 2) * (spread / n);
+  }
+
+  function draw() {
+    while (g.firstChild) g.removeChild(g.firstChild);
+    svg.setAttribute('width', diagram.scrollWidth);
+    svg.setAttribute('height', diagram.scrollHeight);
+    edgePaths = [];
+    var counts = anchorOffsets();
+
+    EDGES.forEach(function (e, i) {
+      var a = document.getElementById(e[0]), b = document.getElementById(e[1]);
+      if (!a || !b) return;
+      var ra = rectOf(a), rb = rectOf(b);
+      var st = STYLE[e[2]];
+      var sx, sy, ex, ey, d;
+      var vertical = Math.abs(rb.cy - ra.cy) > 50;
+
+      if (vertical) {
+        var down = rb.cy > ra.cy;
+        sx = ra.cx + offsetFor(counts, e[0] + (down ? ':b' : ':t'), i, ra.w * 0.7);
+        sy = down ? ra.t + ra.h : ra.t;
+        ex = rb.cx + offsetFor(counts, e[1] + (down ? ':t' : ':b'), i, rb.w * 0.7);
+        ey = down ? rb.t : rb.t + rb.h;
+        var my = (sy + ey) / 2;
+        d = 'M' + sx + ',' + sy + ' C' + sx + ',' + my + ' ' + ex + ',' + my + ' ' + ex + ',' + ey;
+      } else {
+        var right = rb.cx > ra.cx;
+        sx = right ? ra.l + ra.w : ra.l;
+        sy = ra.cy + offsetFor(counts, e[0] + (right ? ':r' : ':l'), i, ra.h * 0.6);
+        ex = right ? rb.l : rb.l + rb.w;
+        ey = rb.cy + offsetFor(counts, e[1] + (right ? ':l' : ':r'), i, rb.h * 0.6);
+        var mx = (sx + ex) / 2;
+        d = 'M' + sx + ',' + sy + ' C' + mx + ',' + sy + ' ' + mx + ',' + ey + ' ' + ex + ',' + ey;
+      }
+
+      var p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', d);
+      p.setAttribute('fill', 'none');
+      p.setAttribute('stroke', st.stroke);
+      p.setAttribute('stroke-width', st.width);
+      p.setAttribute('opacity', st.opacity);
+      if (st.dash) p.setAttribute('stroke-dasharray', st.dash);
+      p.setAttribute('marker-end', 'url(#' + st.marker + ')');
+      g.appendChild(p);
+      edgePaths.push({ path: p, from: e[0], to: e[1] });
+
+      adjacency[e[0]] = adjacency[e[0]] || {};
+      adjacency[e[1]] = adjacency[e[1]] || {};
+      adjacency[e[0]][e[1]] = true;
+      adjacency[e[1]][e[0]] = true;
+    });
+  }
+
+  var sticky = null;
+  function focus(id) {
+    diagram.classList.add('focusing');
+    diagram.querySelectorAll('.node').forEach(function (n) {
+      n.classList.toggle('active', n.id === id);
+      n.classList.toggle('adj', !!(adjacency[id] && adjacency[id][n.id]));
+    });
+    edgePaths.forEach(function (e) {
+      e.path.classList.toggle('on', e.from === id || e.to === id);
+    });
+  }
+  function blur() {
+    if (sticky) { focus(sticky); return; }
+    diagram.classList.remove('focusing');
+    diagram.querySelectorAll('.node').forEach(function (n) { n.classList.remove('active', 'adj'); });
+    edgePaths.forEach(function (e) { e.path.classList.remove('on'); });
+  }
+
+  diagram.querySelectorAll('.node').forEach(function (n) {
+    n.addEventListener('mouseenter', function () { if (!sticky) focus(n.id); });
+    n.addEventListener('mouseleave', blur);
+    n.addEventListener('focus', function () { if (!sticky) focus(n.id); });
+    n.addEventListener('blur', blur);
+    n.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      sticky = (sticky === n.id) ? null : n.id;
+      sticky ? focus(sticky) : blur();
+    });
+  });
+  document.addEventListener('click', function () { sticky = null; blur(); });
+
+  draw();
+  if (window.ResizeObserver) new ResizeObserver(draw).observe(diagram);
+  window.addEventListener('resize', draw);
+})();
+</script>
+
+</body>
+</html>
